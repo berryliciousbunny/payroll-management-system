@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Payroll Workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="Payroll overview">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M8 24V12l10-6 10 6v12l-10 6-10-6Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="m8 12 10 6 10-6M18 18v12M13 9l10 6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg></span>
+        <span>Payroll<span class="brand-light"> Workspace</span></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav id="navigation" aria-label="Main navigation"></nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-icon" id="note-icon"></span><span><strong>Local workspace</strong><small>Payroll management</small></span></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <button class="menu-button icon-button" id="menu-button" aria-label="Open navigation"></button>
+        <div class="breadcrumb"><span>Workspace</span><span id="crumb-icon"></span><strong id="crumb">Overview</strong></div>
+        <div class="topbar-right">
+          <label class="company-picker"><span id="company-icon"></span><select id="company-select" aria-label="Select company"></select></label>
+          <button class="icon-button" id="new-company" title="Add company" aria-label="Add company"></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <div class="scrim" id="nav-scrim"></div>
+  <dialog id="dialog"><form id="dialog-form">
+    <div class="dialog-head"><div><div class="eyebrow">WORKSPACE</div><h2 id="dialog-title"></h2></div><button type="button" class="icon-button" id="dialog-close" aria-label="Close dialog"></button></div>
+    <div id="dialog-content" class="dialog-content"></div>
+    <div id="dialog-error" class="form-error" role="alert" hidden></div>
+    <div class="dialog-actions"><button type="button" class="button secondary" id="dialog-cancel">Cancel</button><button type="submit" class="button primary" id="dialog-submit">Save</button></div>
+  </form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

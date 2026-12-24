@@ -1,0 +1,47 @@
+digraph ER {
+  rankdir=LR; nodesep=0.6; ranksep=1.1; bgcolor="white";
+  node [shape=plain, fontname="DejaVu Sans", fontsize=12];
+  edge [fontname="DejaVu Sans", fontsize=11, color="#2F4B7C", arrowhead=crow, arrowtail=tee, dir=both];
+
+  Tenant [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD BGCOLOR="#2F4B7C"><FONT COLOR="white"><B>Tenant</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id"><B>PK</B> Id (guid)</TD></TR>
+    <TR><TD ALIGN="LEFT">Name</TD></TR>
+    <TR><TD ALIGN="LEFT">Slug  <I>(unique)</I></TD></TR>
+    <TR><TD ALIGN="LEFT">Country, Currency</TD></TR>
+    <TR><TD ALIGN="LEFT">PayFrequency</TD></TR>
+    <TR><TD ALIGN="LEFT">Status (Active | Suspended)</TD></TR>
+    <TR><TD ALIGN="LEFT">CreatedAt</TD></TR></TABLE>>];
+
+  User [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD BGCOLOR="#4B7A3A"><FONT COLOR="white"><B>User</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id"><B>PK</B> Id</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> TenantId</TD></TR>
+    <TR><TD ALIGN="LEFT">Email  <I>(unique per tenant)</I></TD></TR>
+    <TR><TD ALIGN="LEFT">PasswordHash</TD></TR>
+    <TR><TD ALIGN="LEFT">Role</TD></TR>
+    <TR><TD ALIGN="LEFT">IsActive</TD></TR>
+    <TR><TD ALIGN="LEFT">FailedAccessCount, LockoutEnd</TD></TR></TABLE>>];
+
+  RefreshToken [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD BGCOLOR="#4B7A3A"><FONT COLOR="white"><B>RefreshToken</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> Id</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> TenantId</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> UserId</TD></TR>
+    <TR><TD ALIGN="LEFT">TokenHash</TD></TR>
+    <TR><TD ALIGN="LEFT">ExpiresAt, RevokedAt</TD></TR>
+    <TR><TD ALIGN="LEFT">ReplacedByTokenId</TD></TR></TABLE>>];
+
+  AuditLog [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD BGCOLOR="#B36B00"><FONT COLOR="white"><B>AuditLog</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> Id</TD></TR>
+    <TR><TD ALIGN="LEFT"><B>FK</B> TenantId</TD></TR>
+    <TR><TD ALIGN="LEFT">UserId (who)</TD></TR>
+    <TR><TD ALIGN="LEFT">Action, EntityType, EntityId</TD></TR>
+    <TR><TD ALIGN="LEFT">OldValuesJson, NewValuesJson</TD></TR>
+    <TR><TD ALIGN="LEFT">Timestamp</TD></TR></TABLE>>];
+
+  Tenant -> User [label="1 : many"];
+  Tenant -> AuditLog [label="1 : many"];
+  User -> RefreshToken [label="1 : many"];
+}
