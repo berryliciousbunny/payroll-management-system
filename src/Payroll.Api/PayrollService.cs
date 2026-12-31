@@ -54,6 +54,53 @@ public sealed partial class PayrollService(PayrollDb db)
         return company;
     }
 
+    public async Task<Tenant> SetUnpaidLeaveRate(Guid tenant, UnpaidLeaveRateInput input)
+    {
+        var company = await Company(tenant);
+        company.UnpaidLeaveDayDivisor = LeaveDayDivisor(input.DayDivisor);
+        company.UnpaidLeaveIncludesAllowances = input.IncludeAllowances;
+        await db.SaveChangesAsync();
+        return company;
+    }
+
+    private static decimal? LeaveDayDivisor(decimal? days) => days is null || (days is >= 1 and <= 31 && Money(days.Value) == days) ? days
+        : throw new RuleViolation("Days per month must be between 1 and 31, with up to two decimal places.");
+
+    // Adds the rate for a department or country, or replaces the one it already has.
+    public async Task<UnpaidLeaveException> SetUnpaidLeaveException(Guid tenant, UnpaidLeaveExceptionInput input)
+    {
+        await Company(tenant);
+        var department = (input.Department ?? "").Trim();
+        var country = CountryCode(input.Country) ?? "";
+        if ((department == "") == (country == "")) throw new RuleViolation("Choose either a department or a country.");
+        var divisor = LeaveDayDivisor(input.DayDivisor);
+        var item = (await db.ForCompany<UnpaidLeaveException>(tenant).ToListAsync())
+            .SingleOrDefault(x => x.Country == country && SameDepartment(x.Department, department));
+        if (item is null)
+        {
+            // Departments are typed on employee records, so a name nobody has would never apply.
+            if (department != "")
+                department = (await db.ForCompany<Employee>(tenant).Select(x => x.Department).Distinct().ToListAsync())
+                    .FirstOrDefault(x => SameDepartment(x, department)) ?? throw new RuleViolation("No employee is in this department.");
+            item = new UnpaidLeaveException { TenantId = tenant, Department = department, Country = country };
+            db.UnpaidLeaveExceptions.Add(item);
+        }
+        item.DayDivisor = divisor;
+        item.IncludesAllowances = input.IncludeAllowances;
+        await db.SaveChangesAsync();
+        return item;
+    }
+
+    public async Task<UnpaidLeaveException> RemoveUnpaidLeaveException(Guid tenant, Guid id)
+    {
+        var item = await Find<UnpaidLeaveException>(tenant, id);
+        db.UnpaidLeaveExceptions.Remove(item);
+        await db.SaveChangesAsync();
+        return item;
+    }
+
+    private static bool SameDepartment(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
     public async Task<Employee> Employee(Guid tenant, EmployeeInput input, Guid? id = null)
     {
         await Company(tenant);

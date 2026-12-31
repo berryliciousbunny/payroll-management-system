@@ -14,6 +14,7 @@ The documentation covers business requirements, software requirements, user stor
 - Compensation and pay components can be maintained over time.
 - Leave types, requests, decisions and balances are supported.
 - Leave balances support adjustments, accruals and year-end carryover.
+- Approved unpaid leave reduces pay at a rate each company sets. Departments and countries can have their own rate, and the department rate is used first.
 - The leave workflow gives more specific balance errors and provides a way to add days when appropriate.
 
 ## 3. Payroll and workspace

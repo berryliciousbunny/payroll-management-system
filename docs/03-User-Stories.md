@@ -4,11 +4,13 @@
 
 | ID | Story | Acceptance criteria |
 | --- | --- | --- |
-| US-01 | As a workspace member, I want to sign in to my company so I can access my account. | Valid details return a session. Invalid details are rejected. |
-| US-02 | As a tenant administrator, I want to invite a colleague so they can join the workspace. | A valid new email and role create an invited user. A duplicate email is rejected. |
-| US-03 | As an invited colleague, I want to activate my account so I can sign in. | A valid unexpired invitation and acceptable password activate the account. |
-| US-04 | As a tenant administrator, I want to find users so I can manage membership. | Search, role and status filters work with pagination. |
-| US-05 | As a tenant administrator, I want to change a role or deactivate an account when responsibilities change. | Changes succeed for eligible users. The last active administrator cannot be removed. |
+| US-01 | As a person with a payroll account, I want to sign in with my email and password so I can open the companies I have access to. | The correct email and password open the app, with the screens my role allows. Wrong details are rejected without saying which part was wrong. Five wrong passwords lock the account for 15 minutes. A session ends after two hours without use, after 12 hours in total, or when I sign out. |
+| US-02 | As a company administrator, I want to add a person and choose their role so they can use the workspace. | I enter their name and email and choose Employee, Employer or Administrator. The Employee role needs a linked employee record. A new account gets a temporary password, shown to me once, which I pass on privately. Adding someone who already has access is rejected. |
+| US-03 | As a newly added person, I want to replace my temporary password so only I know it. | After signing in with the temporary password, I must choose a new one before I can see any company data. The new password needs at least 12 characters and must differ from the temporary one. |
+| US-04 | As a company administrator, I want to see who can sign in to my company so I can manage their access. | Sign-in access lists each person's name, email, role, linked employee record, last sign-in and status. I can search the list. Employees and Employers cannot open it. |
+| US-05 | As a company administrator, I want to change a person's role, reset their password or remove their access when things change. | Role changes and removal apply to my company only. I cannot change my own role or remove my own access. A password reset signs the person out everywhere and gives them a new temporary password. If they also have access to a company I do not administer, only a system administrator can reset it. Removing access keeps their employee and payroll records. |
+
+Roles and sign-in rules are explained in [Sign-in, roles and workspaces](15-Workspace-Layouts.md).
 
 ## Planned workflows
 
@@ -29,6 +31,14 @@ Planned acceptance criteria are proposals for stakeholder review.
 | --- | --- | --- |
 | US-12 | As a payroll operator, I want to add leave days to an employee’s balance so they can request leave. | Select an employee and leave type, enter positive days and a reason, and see the credit in the ledger. Credits cannot exceed the configured maximum balance. |
 | US-13 | As a person requesting leave, I want to see why my request was declined by the balance check. | The message names the employee and leave type and shows requested, available and pending days. The form offers a way to add days and resume the request. |
+
+## Unpaid leave rates
+
+| ID | Story | Acceptance criteria |
+| --- | --- | --- |
+| US-14 | As a company administrator, I want to set a different unpaid leave rate for a department or country so each group's pay follows its own rule. | I can add, edit and remove a rate for one department or one payroll country (US or Vietnam). Payroll uses the department's rate first, then the country's, then the company's. A change applies only to pay runs calculated afterwards. Employers can see the rates but not change them. |
+
+The steps are in [UC19](04-Use-Cases.md#uc19-set-unpaid-leave-rates).
 
 ## Accountant tax story
 

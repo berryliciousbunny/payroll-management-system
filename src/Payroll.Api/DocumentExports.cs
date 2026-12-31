@@ -33,21 +33,7 @@ public static class DocumentExports
             foreach (var item in snapshot.Items)
                 text.Insert(9, item.Name + ": employee " + Money(item.Employee) + ", employer " + Money(item.Employer));
         }
-        string Escape(string s) => new string(s.Normalize(NormalizationForm.FormD)
-            .Where(c => c >= 32 && c <= 126).ToArray()).Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
-        var stream = "BT /F1 11 Tf 50 790 Td 16 TL " + string.Join(" T* ", text.Select(s => "(" + Escape(s) + ") Tj")) + " ET";
-        string[] objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-            "<< /Length " + Encoding.ASCII.GetByteCount(stream) + " >>\nstream\n" + stream + "\nendstream"];
-        var pdf = new StringBuilder("%PDF-1.4\n");
-        var offsets = new List<int> { 0 };
-        for (int i = 0; i < objects.Length; i++) { offsets.Add(pdf.Length); pdf.Append(i + 1).Append(" 0 obj\n").Append(objects[i]).Append("\nendobj\n"); }
-        int xref = pdf.Length;
-        pdf.Append("xref\n0 6\n0000000000 65535 f \n");
-        foreach (var offset in offsets.Skip(1)) pdf.Append(offset.ToString("D10", CultureInfo.InvariantCulture)).Append(" 00000 n \n");
-        pdf.Append("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n").Append(xref).Append("\n%%EOF");
-        return Encoding.ASCII.GetBytes(pdf.ToString());
+        return PayslipDocument.Render(text);
     }
 
     public static byte[] Csv(IEnumerable<string[]> rows)

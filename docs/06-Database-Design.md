@@ -86,3 +86,7 @@ UsTaxPolicy stores the tax year, gross-up choice, FUTA credit and additional rul
 ## Country payroll data
 
 CountryPayrollProfile links an employee and year to the reviewed country, currency, Vietnam residency and coverage. VietnamTaxPolicy holds contribution rules. PayRun stores PayrollCountry and Currency. Compensation and PayComponent store explicit currencies for country runs. See [UC17](14-US-Vietnam-Remote-Payroll.md).
+
+## Unpaid leave rate data
+
+Tenant stores the company rate in UnpaidLeaveDayDivisor and UnpaidLeaveIncludesAllowances. An empty divisor means the working days in the pay period. UnpaidLeaveException stores the rate for one department or one payroll country, and the other of the two is left empty. A company can have one rate for each department and each country. Departments are matched by the name on the employee record, ignoring upper and lower case. See [UC19](04-Use-Cases.md#uc19-set-unpaid-leave-rates).

@@ -1,6 +1,6 @@
 # Payroll API documentation
 
-These documents record the requirements and original status of `../../payroll-skeleton/PayrollApi`. The application in this folder has since been developed under `../src/Payroll.Api` relative to this document. It implements business workflows for employees, leave, payroll and invoicing. Account access, user administration and audit-log workflows in the original documents remain unimplemented here. See the [project README](../README.md) for the current routes and limitations.
+These documents record the requirements and original status of `../../payroll-skeleton/PayrollApi`. The application in this folder has since been developed under `../src/Payroll.Api` relative to this document. It implements business workflows for employees, leave, payroll and invoicing. Sign-in and roles work as described in [Sign-in, roles and workspaces](15-Workspace-Layouts.md), not as in the original documents. Audit-log workflows remain unimplemented here. See the [project README](../README.md) for the current routes and limitations.
 
 | Document | File |
 | --- | --- |
@@ -26,7 +26,7 @@ The source code is the reference for current behavior. Planned items require imp
 
 - [US and Vietnam remote payroll](14-US-Vietnam-Remote-Payroll.md)
 
-- [Workspace layout previews](15-Workspace-Layouts.md)
+- [Sign-in, roles and workspaces](15-Workspace-Layouts.md)
 - [Tax validation and country corrections](16-Tax-Validation-and-Corrections.md)
 
 - [Project updates and enterprise roadmap](UPDATES.md)

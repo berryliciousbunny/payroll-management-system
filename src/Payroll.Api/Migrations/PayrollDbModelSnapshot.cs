@@ -16,7 +16,7 @@ partial class PayrollDbModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222020921_CountryCorrectionSnapshots";
+    public override string LastMigrationId => "20261224081204_UnpaidLeaveExceptions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -49,6 +49,39 @@ partial class PayrollDbModelSnapshot : ModelSnapshot
                 b.HasIndex("TenantId");
 
                 b.ToTable("Clients");
+            });
+
+        modelBuilder.Entity("Payroll.Api.CompanyAccess", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("EmployeeId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Role")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EmployeeId");
+
+                b.HasIndex("TenantId");
+
+                b.HasIndex("TenantId", "EmployeeId")
+                    .IsUnique();
+
+                b.HasIndex("UserId", "TenantId")
+                    .IsUnique();
+
+                b.ToTable("CompanyAccess");
             });
 
         modelBuilder.Entity("Payroll.Api.Compensation", b =>
@@ -943,12 +976,53 @@ partial class PayrollDbModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<decimal?>("UnpaidLeaveDayDivisor")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.Property<bool>("UnpaidLeaveIncludesAllowances")
+                    .HasColumnType("boolean");
+
                 b.HasKey("Id");
 
                 b.HasIndex("Slug")
                     .IsUnique();
 
                 b.ToTable("Tenants");
+            });
+
+        modelBuilder.Entity("Payroll.Api.UnpaidLeaveException", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Country")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<decimal?>("DayDivisor")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.Property<string>("Department")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<bool>("IncludesAllowances")
+                    .HasColumnType("boolean");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TenantId");
+
+                b.HasIndex("TenantId", "Department", "Country")
+                    .IsUnique();
+
+                b.ToTable("UnpaidLeaveExceptions");
             });
 
         modelBuilder.Entity("Payroll.Api.UsTaxPolicy", b =>
@@ -982,6 +1056,79 @@ partial class PayrollDbModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("UsTaxPolicies");
+            });
+
+        modelBuilder.Entity("Payroll.Api.UserAccount", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("FailedSignIns")
+                    .HasColumnType("integer");
+
+                b.Property<string>("FullName")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset?>("LastSignInAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("LockedUntil")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("MustChangePassword")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("PasswordHash")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<bool>("SystemAdmin")
+                    .HasColumnType("boolean");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Email")
+                    .IsUnique();
+
+                b.ToTable("UserAccounts");
+            });
+
+        modelBuilder.Entity("Payroll.Api.UserSession", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("LastSeenAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TokenHash")
+                    .IsUnique();
+
+                b.HasIndex("UserId");
+
+                b.ToTable("UserSessions");
             });
 
         modelBuilder.Entity("Payroll.Api.VietnamTaxPolicy", b =>
@@ -1024,6 +1171,26 @@ partial class PayrollDbModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Payroll.Api.CompanyAccess", b =>
+            {
+                b.HasOne("Payroll.Api.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Payroll.Api.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Payroll.Api.UserAccount", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
@@ -1337,12 +1504,30 @@ partial class PayrollDbModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Payroll.Api.UnpaidLeaveException", b =>
+            {
+                b.HasOne("Payroll.Api.Tenant", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Payroll.Api.UsTaxPolicy", b =>
             {
                 b.HasOne("Payroll.Api.Tenant", null)
                     .WithMany()
                     .HasForeignKey("TenantId")
                     .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Payroll.Api.UserSession", b =>
+            {
+                b.HasOne("Payroll.Api.UserAccount", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 

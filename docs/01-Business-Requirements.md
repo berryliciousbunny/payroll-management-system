@@ -26,6 +26,7 @@ Provide a company-based payroll workspace that reduces repeated data entry and g
 | BR-05 | Prepare payroll and issue payslips. | Reviewers can reconcile gross, deductions and net amounts for a pay period. |
 | BR-06 | Retain a record of changes. | Recorded changes can be traced by entity and timestamp. |
 | BR-07 | Support client invoicing when enabled. | Finance can track invoice totals and payments. |
+| BR-08 | Let each company choose how unpaid leave reduces pay, including different rates for departments and countries. | Payroll uses the rate the company set for each person without manual adjustment. |
 
 BR-01, BR-02 and change recording have supporting code. The remaining workflows have domain models or use-case descriptions and need end-to-end delivery. No quantified improvement targets have been supplied. Stakeholders should agree on baseline error rates and processing times before measuring benefits.
 

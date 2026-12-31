@@ -13,7 +13,7 @@ A .NET 11 and PostgreSQL payroll workspace for managing employees, leave, payrol
 - Country payroll corrections using saved calculation inputs
 - Payslip PDFs, CSV and Excel exports, payroll reports and a calendar
 - Clients, invoices and payment records
-- Employee, employer and administration layout previews
+- Sign-in with Employee, Employer and Administrator roles for each company
 
 ## Quick start with Docker Compose
 
@@ -26,9 +26,10 @@ docker compose up --build -d
 ~~~
 
 4. Open [Payroll Workspace](http://localhost:5154).
-5. Select **Northstar Remote Payroll Demo** in the company selector.
-6. Open **Payroll → Pay runs → Calculate pay run**. Choose US or VN and enter a full calendar month in 2026. Repeat for the other country.
-7. Review the run, approve it and finalise it to generate payslips.
+5. Create the first administrator when asked. This account manages every company.
+6. Select **Northstar Remote Payroll Demo** in the company selector.
+7. Open **Payroll → Pay runs → Calculate pay run**. Choose US or VN and enter a full calendar month in 2026. Repeat for the other country.
+8. Review the run, approve it and finalise it to generate payslips.
 
 Development startup applies database migrations and creates the fictional demo company once. The seed leaves payroll periods available for testing. Existing companies and edits are preserved.
 
@@ -62,9 +63,10 @@ Open the address printed by the application. In Development, the /swagger route 
 | Reports | Review payroll by month and department, and export records |
 | Calendar | View leave, holidays and payroll dates |
 | Invoicing | Maintain clients and record invoice payments |
-| Employee workspace | Preview personal leave and payslip screens |
-| Employer dashboard | Preview payroll and leave decisions |
-| Administration | Preview company and payroll configuration screens |
+| Employee workspace | View personal leave and payslips, and request leave |
+| Employer dashboard | Review payroll and leave decisions |
+| Administration | Open company and payroll configuration |
+| Sign-in access | Choose who can sign in and what they can do |
 
 For country payroll, set a reviewed country profile for every eligible employee. Use USD compensation and components for US runs and VND for Vietnam runs. Configure the relevant tax policy and US employee tax profiles before calculating.
 
@@ -74,7 +76,7 @@ For country payroll, set a reviewed country profile for every eligible employee.
 - Cross-border workers, partial months, special withholding cases and country changes after finalisation require a separate reviewed process.
 - The application records agency payments made externally. It does not transfer funds or file tax returns.
 - Country corrections support the latest finalised run within the same tax year. Older runs without snapshots and amended filings require external review.
-- Workspace layouts are previews. Login, logout and account-specific access are not implemented.
+- Accounts use an email and password. Single sign-on, two-step sign-in and email delivery are not implemented, so administrators pass on temporary passwords themselves.
 - Use fictional data for local evaluation.
 
 ## Tests
@@ -112,7 +114,7 @@ docs/                    Requirements, guides and use cases
 - [Payroll workflows](docs/11-Payroll-Workflows.md)
 - [US payroll taxes](docs/13-US-Payroll-Taxes.md)
 - [US and Vietnam remote payroll](docs/14-US-Vietnam-Remote-Payroll.md)
-- [Workspace layouts](docs/15-Workspace-Layouts.md)
+- [Sign-in, roles and workspaces](docs/15-Workspace-Layouts.md)
 - [Tax validation and country corrections](docs/16-Tax-Validation-and-Corrections.md)
 - [Deployment guide](docs/10-Deployment-Guide.md)
 - [Banking module plan](docs/12-Banking-Module-Plan.md)

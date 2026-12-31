@@ -22,6 +22,17 @@ public static class Rules
         return days;
     }
 
+    // One day's pay is the monthly amount divided by a fixed number of days, or by the working days in the period when none is set.
+    // Someone on unpaid leave for the whole period loses the full amount, whichever number is used.
+    public static decimal UnpaidLeaveDeduction(decimal monthlyPay, decimal unpaidDays, int workingDays, decimal? dayDivisor, bool wholeUnits)
+    {
+        if (workingDays <= 0 || unpaidDays <= 0) return 0;
+        if (unpaidDays >= workingDays) return monthlyPay;
+        var divisor = dayDivisor ?? workingDays;
+        var amount = monthlyPay * Math.Min(unpaidDays, divisor) / divisor;
+        return wholeUnits ? Math.Round(amount, 0, MidpointRounding.AwayFromZero) : Money(amount);
+    }
+
     public static decimal Tax(decimal income, IReadOnlyList<TaxBracket> brackets)
     {
         decimal previous = 0, tax = 0;

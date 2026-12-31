@@ -18,6 +18,7 @@ The ASP.NET API provides account and user operations. The data model also contai
 | SR-10 | Record clients, invoices and payments. | Domain model only |
 | SR-11 | Record changes to tracked entities with timestamps. | Infrastructure implemented |
 | SR-12 | Associate tenant-owned records with their company. | Infrastructure implemented |
+| SR-13 | Let administrators set an unpaid leave rate for the company, a department or a payroll country. Use the department rate first, then the country rate, then the company rate. | Implemented in the current app |
 
 ## Data rules
 

@@ -53,3 +53,13 @@ See tests/Payroll.Tests/CountryPayrollTests.cs.
 - Check Vietnam progressive boundaries and dependent deductions.
 - Recalculate US and Vietnam corrections with saved inputs, including corrected Vietnam insurance salary.
 - Reject duplicate corrections and pending runs. See UsPayrollTaxTests.cs and CountryPayrollTests.cs.
+
+## UC19 acceptance tests
+
+- A person whose department and country both have a rate gets the department rate.
+- A person with only a country rate gets the country rate. Everyone else gets the company rate.
+- Saving a rate for the same department again replaces it. Removing it falls back to the next rate in the order.
+- A department nobody belongs to, an unsupported country, both or neither chosen, or a number of days outside 1 to 31 is rejected.
+- Employers can read the rates but cannot add, change or remove them.
+
+Automated coverage is in tests/Payroll.Tests/UnpaidLeaveTests.cs, tests/Payroll.Tests/AccessTests.cs and tests/frontend.test.cjs.

@@ -8,6 +8,7 @@ public sealed class PayrollDb(DbContextOptions<PayrollDb> options) : DbContext(o
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<EmployeeHistory> EmployeeHistory => Set<EmployeeHistory>();
     public DbSet<LeaveType> LeaveTypes => Set<LeaveType>();
+    public DbSet<UnpaidLeaveException> UnpaidLeaveExceptions => Set<UnpaidLeaveException>();
     public DbSet<Holiday> Holidays => Set<Holiday>();
     public DbSet<LeaveBalance> LeaveBalances => Set<LeaveBalance>();
     public DbSet<LeaveRequest> LeaveRequests => Set<LeaveRequest>();
@@ -28,6 +29,9 @@ public sealed class PayrollDb(DbContextOptions<PayrollDb> options) : DbContext(o
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+    public DbSet<CompanyAccess> CompanyAccess => Set<CompanyAccess>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -37,7 +41,8 @@ public sealed class PayrollDb(DbContextOptions<PayrollDb> options) : DbContext(o
             typeof(TaxRule), typeof(PayRun), typeof(PayLine), typeof(Payslip),
             typeof(Client), typeof(Invoice), typeof(InvoiceLine), typeof(Payment),
             typeof(UsTaxPolicy), typeof(EmployeeTaxProfile), typeof(TaxRemittance),
-            typeof(CountryPayrollProfile), typeof(VietnamTaxPolicy)];
+            typeof(CountryPayrollProfile), typeof(VietnamTaxPolicy), typeof(CompanyAccess),
+            typeof(UnpaidLeaveException)];
         foreach (var type in records)
         {
             b.Entity(type).HasBaseType((Type?)null);
@@ -48,6 +53,18 @@ public sealed class PayrollDb(DbContextOptions<PayrollDb> options) : DbContext(o
         }
         b.Entity<Tenant>().HasBaseType((Type?)null);
         b.Entity<Tenant>().HasIndex(x => x.Slug).IsUnique();
+        b.Entity<Tenant>().Property(x => x.UnpaidLeaveDayDivisor).HasPrecision(5, 2);
+        b.Entity<UnpaidLeaveException>().Property(x => x.DayDivisor).HasPrecision(5, 2);
+        b.Entity<UnpaidLeaveException>().HasIndex(x => new { x.TenantId, x.Department, x.Country }).IsUnique();
+        b.Entity<UserAccount>().HasBaseType((Type?)null);
+        b.Entity<UserAccount>().HasIndex(x => x.Email).IsUnique();
+        b.Entity<UserSession>().HasBaseType((Type?)null);
+        b.Entity<UserSession>().HasIndex(x => x.TokenHash).IsUnique();
+        b.Entity<UserSession>().HasOne<UserAccount>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<CompanyAccess>().HasIndex(x => new { x.UserId, x.TenantId }).IsUnique();
+        b.Entity<CompanyAccess>().HasIndex(x => new { x.TenantId, x.EmployeeId }).IsUnique();
+        b.Entity<CompanyAccess>().HasOne<UserAccount>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        Link<CompanyAccess, Employee>(b, nameof(Payroll.Api.CompanyAccess.EmployeeId));
         b.Entity<Employee>().HasIndex(x => new { x.TenantId, x.Number }).IsUnique();
         b.Entity<Employee>().HasIndex(x => new { x.TenantId, x.WorkEmail }).IsUnique();
         b.Entity<Holiday>().HasIndex(x => new { x.TenantId, x.Date }).IsUnique();

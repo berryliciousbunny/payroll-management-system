@@ -62,7 +62,7 @@ public sealed partial class PayrollService
         if (input.PeriodEnd < input.PeriodStart || input.PayDate < input.PeriodEnd)
             throw new RuleViolation("The pay period and pay date are invalid.");
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
-        await Company(tenant);
+        var company = await Company(tenant);
         var country = CountryCode(input.PayrollCountry);
         var profiles = await db.ForCompany<CountryPayrollProfile>(tenant).Where(x => x.Year == input.PayDate.Year)
             .ToDictionaryAsync(x => x.EmployeeId);
@@ -116,6 +116,10 @@ public sealed partial class PayrollService
                 throw new RuleViolation("Cross-border or unconfirmed employees require external payroll review.");
         }
         if (employees.Count == 0) throw new RuleViolation("No employees are eligible for this period.");
+        var unpaidLeave = await UnpaidLeaveDays(tenant, input, employees);
+        var workingDays = unpaidLeave.Count == 0 ? 0 : WorkingDays(input.PeriodStart, input.PeriodEnd,
+            await HolidayDates(tenant, input.PeriodStart, input.PeriodEnd));
+        var leaveExceptions = await db.ForCompany<UnpaidLeaveException>(tenant).ToListAsync();
         var run = new PayRun { TenantId = tenant, PeriodStart = input.PeriodStart,
             PeriodEnd = input.PeriodEnd, PayDate = input.PayDate, Status = RunStatus.Review, UsTaxYear = usPolicy?.Year,
             PayrollCountry = country, Currency = country is null ? null : CountryCurrency(country) };
@@ -138,9 +142,23 @@ public sealed partial class PayrollService
                 throw new RuleViolation($"Employee {employee.Number} needs whole VND amounts.");
             var earnings = components.Where(x => x.Kind == ComponentKind.Earning).Sum(x => x.Amount);
             var other = components.Where(x => x.Kind == ComponentKind.Deduction).Sum(x => x.Amount);
+            var unpaidDays = unpaidLeave.GetValueOrDefault(employee.Id);
+            var taxableEarnings = components.Where(x => x.Kind == ComponentKind.Earning && x.Taxable).Sum(x => x.Amount);
+            // A department's rate comes before its country's, and the company's rate covers everyone else.
+            var leaveException = leaveExceptions.Find(x => x.Department != "" && SameDepartment(x.Department, employee.Department))
+                ?? leaveExceptions.Find(x => x.Country != "" && x.Country == country);
+            var (dayDivisor, includesAllowances) = leaveException is null
+                ? (company.UnpaidLeaveDayDivisor, company.UnpaidLeaveIncludesAllowances)
+                : (leaveException.DayDivisor, leaveException.IncludesAllowances);
+            decimal LeaveDeduction(decimal allowances) => UnpaidLeaveDeduction(
+                compensation.MonthlyBase + (includesAllowances ? allowances : 0),
+                unpaidDays, workingDays, dayDivisor, country == "VN");
+            var leaveDeduction = LeaveDeduction(earnings);
+            // Only the taxable share of the deduction lowers taxable wages.
+            var taxable = compensation.MonthlyBase + taxableEarnings - LeaveDeduction(taxableEarnings);
+            earnings -= leaveDeduction;
             var gross = Money(compensation.MonthlyBase + earnings);
             var baseGross = gross;
-            var taxable = compensation.MonthlyBase + components.Where(x => x.Kind == ComponentKind.Earning && x.Taxable).Sum(x => x.Amount);
             TaxSnapshot? snapshot = null;
             EmployeeTaxProfile? usProfile = null;
             TaxYtd prior = new(0,0,0,0);
@@ -183,7 +201,9 @@ public sealed partial class PayrollService
                     Profile = profiles[employee.Id], UsPolicyId = usPolicy?.Id, VietnamPolicyId = vnPolicy?.Id }),
                 TaxInputsJson = country is null ? null : UsPayrollTax2026.Serialize(new CountryTaxBasis(
                     baseGross, taxable, other, profiles[employee.Id], usProfile, usPolicy, vnPolicy, prior)),
-                ComponentsJson = System.Text.Json.JsonSerializer.Serialize(components.Select(c => new { c.Name, c.Kind, c.Amount })) });
+                ComponentsJson = System.Text.Json.JsonSerializer.Serialize(components.Select(c => new { c.Name, c.Kind, c.Amount })
+                    .Concat(leaveDeduction == 0 ? [] : [new { Name = FormattableString.Invariant($"Unpaid leave ({unpaidDays:0.##} {(unpaidDays == 1 ? "day" : "days")})"),
+                        Kind = ComponentKind.Earning, Amount = -leaveDeduction }])) });
             run.TotalGross += gross;
             run.TotalNet += net;
         }
@@ -191,6 +211,34 @@ public sealed partial class PayrollService
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return run;
+    }
+
+    private async Task<HashSet<DateOnly>> HolidayDates(Guid tenant, DateOnly start, DateOnly end) =>
+        (await db.ForCompany<Holiday>(tenant).Where(x => x.Date >= start && x.Date <= end)
+            .Select(x => x.Date).ToListAsync()).ToHashSet();
+
+    // Counts only the working days that fall inside the pay period, so leave spanning two periods is split between them.
+    private async Task<Dictionary<Guid, decimal>> UnpaidLeaveDays(Guid tenant, RunInput input, List<Employee> employees)
+    {
+        var requests = await (from r in db.ForCompany<LeaveRequest>(tenant)
+            join t in db.ForCompany<LeaveType>(tenant) on r.LeaveTypeId equals t.Id
+            where !t.Paid && (r.Status == LeaveStatus.Approved || r.Status == LeaveStatus.Pending) &&
+                r.StartDate <= input.PeriodEnd && r.EndDate >= input.PeriodStart
+            select r).ToListAsync();
+        var numbers = employees.ToDictionary(x => x.Id, x => x.Number);
+        requests = requests.Where(x => numbers.ContainsKey(x.EmployeeId)).ToList();
+        if (requests.FirstOrDefault(x => x.Status == LeaveStatus.Pending) is LeaveRequest pending)
+            throw new RuleViolation($"Approve or reject the pending unpaid leave for employee {numbers[pending.EmployeeId]} before calculating payroll.");
+        var holidays = await HolidayDates(tenant, input.PeriodStart, input.PeriodEnd);
+        var result = new Dictionary<Guid, decimal>();
+        foreach (var request in requests)
+        {
+            var start = request.StartDate > input.PeriodStart ? request.StartDate : input.PeriodStart;
+            var end = request.EndDate < input.PeriodEnd ? request.EndDate : input.PeriodEnd;
+            decimal days = WorkingDays(start, end, holidays) * (request.HalfDay ? 0.5m : 1);
+            if (days > 0) result[request.EmployeeId] = result.GetValueOrDefault(request.EmployeeId) + days;
+        }
+        return result;
     }
 
     public async Task<PayRun> Finalise(Guid tenant, Guid id)

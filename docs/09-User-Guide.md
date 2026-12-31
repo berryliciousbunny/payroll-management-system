@@ -8,24 +8,15 @@ Open the frontend at the app’s base address. To add leave days, go to Leave, s
 
 If a request needs more days than are available, the message shows the requested, available and pending days. Select Add leave days in the message to credit the balance and return to the request. The leave type’s maximum balance still applies.
 
-This release exposes an API and development Swagger interface. A separate employee web interface is not included in the source. Ask your workspace administrator for your company slug and account invitation.
+To switch between light and dark mode, select the moon or sun button at the top right. The app follows your device’s setting until you choose, then remembers your choice in that browser. Printed payslips always use dark text on white.
 
-## Activate an account
+## Manage who can sign in
 
-1. Obtain the activation code from the invitation message. In the development setup, the email sender writes messages to application logs.
-2. Open `/swagger` on the development API and find `POST /api/users/activate`.
-3. Enter the code and your chosen password, then submit. The password must have at least 12 characters with uppercase and lowercase letters, a digit and a symbol.
-4. After a successful response, sign in with your company slug, email and password using `POST /api/auth/login`.
+Administrators open **Sign-in access** to add people, choose roles, reset passwords and remove access. The [roles guide](15-Workspace-Layouts.md#add-a-person) has the steps.
 
-## Manage users as a tenant administrator
+## Set unpaid leave rates
 
-1. Sign in to the company workspace through the API.
-2. Use `GET /api/users` to find members. You can filter by email, role or status.
-3. Use `POST /api/users/invitations` to invite a colleague with an appropriate role.
-4. Use `PUT /api/users/{id}/role` to change a role or `POST /api/users/{id}/deactivate` to deactivate a member.
-5. Keep at least one active tenant administrator. You cannot deactivate your own account.
-
-Use the logout operation when finished. If an invitation expires after 72 hours, contact your administrator for assistance. A resend operation is not currently exposed.
+Administrators open **Workspace** and find **Unpaid leave rate**. Select **Change rate** for the whole company, or **Add rate** for one department or country. If a person's department and country both have a rate, the department rate is used. Anyone without either gets the company rate. A change applies to pay runs calculated afterwards. See [Payroll workflows](11-Payroll-Workflows.md#unpaid-leave) for the choices.
 
 ## Planned employee tasks
 
@@ -51,9 +42,9 @@ Both policies enable employer-paid income tax gross-up. US gross-up covers all e
 
 The seed creates a separate company once and preserves existing companies and edits. It does not reset or overwrite previous demo data. For a different test month after finalisation, process months in chronological order. See [UC17](14-US-Vietnam-Remote-Payroll.md) for country payroll limits.
 
-## Workspace layout previews
+## Sign-in and roles
 
-Open Employee workspace, Employer dashboard or Administration in the sidebar. These views use the current workspace data. Login, logout and account-specific access are not implemented. See [workspace layouts](15-Workspace-Layouts.md).
+Open the app and sign in with your email and password. Your role decides which screens you see. Select your initials at the top right to change your password or sign out. See [sign-in, roles and workspaces](15-Workspace-Layouts.md).
 
 ## 2027 and country corrections
 

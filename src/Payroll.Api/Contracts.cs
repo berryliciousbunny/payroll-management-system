@@ -4,6 +4,8 @@ public sealed record TenantInput(string Name, string Slug, string Country, strin
 public sealed record EmployeeInput(int Number, string FullName, string WorkEmail, string JobTitle,
     string Department, DateOnly StartDate, Guid? ManagerId);
 public sealed record LeaveTypeInput(string Name, bool Paid, decimal MonthlyAccrual, decimal MaximumBalance);
+public sealed record UnpaidLeaveRateInput(decimal? DayDivisor, bool IncludeAllowances);
+public sealed record UnpaidLeaveExceptionInput(string? Department, string? Country, decimal? DayDivisor, bool IncludeAllowances);
 public sealed record HolidayInput(DateOnly Date, string Name);
 public sealed record LeaveInput(Guid EmployeeId, Guid LeaveTypeId, DateOnly StartDate, DateOnly EndDate,
     bool HalfDay, string? Reason);

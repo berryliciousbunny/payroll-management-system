@@ -16,6 +16,18 @@ public sealed class Tenant : Record
     public string Slug { get; set; } = "";
     public string Country { get; set; } = "";
     public string Currency { get; set; } = "USD";
+    // Days used to work out one day's pay for unpaid leave. Null means the working days in the pay period.
+    public decimal? UnpaidLeaveDayDivisor { get; set; }
+    public bool UnpaidLeaveIncludesAllowances { get; set; }
+}
+
+// Replaces the company's unpaid leave rate for one department or one payroll country. The other of the two stays empty.
+public sealed class UnpaidLeaveException : CompanyRecord
+{
+    public string Department { get; set; } = "";
+    public string Country { get; set; } = "";
+    public decimal? DayDivisor { get; set; }
+    public bool IncludesAllowances { get; set; }
 }
 
 public sealed class Employee : CompanyRecord

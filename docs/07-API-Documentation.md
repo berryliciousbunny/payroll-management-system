@@ -40,6 +40,22 @@ Validation failures return 400 with field errors. Other outcomes include 401 for
 
 The preceding account endpoints describe the original payroll skeleton. The current app’s routes are listed in the [project README](../README.md).
 
+## Current app sign-in endpoints
+
+Signing in sets an HTTP-only session cookie. Every other `/api` route needs it and returns 401 without it, 403 when the role does not allow the request, and 404 for a company the person cannot open. The roles are `Employee`, `Employer` and `Admin`. See [roles](15-Workspace-Layouts.md).
+
+| Method and path | Request | Result |
+| --- | --- | --- |
+| GET `/api/auth/status` | None | Whether setup is needed, and the signed-in person |
+| POST `/api/auth/setup` | `email`, `fullName`, `password`, optional `setupCode` | First system administrator, once only |
+| POST `/api/auth/sign-in` | `email`, `password` | Signed-in person |
+| POST `/api/auth/sign-out` | None | Ends the session |
+| POST `/api/auth/password` | `currentPassword`, `newPassword` | Changes the password and ends other sessions |
+| GET, POST `/api/companies/{tenant}/accounts` | POST: `email`, `fullName`, `role`, optional `employeeId` | People with access, or a new person and temporary password |
+| PUT, DELETE `/api/companies/{tenant}/accounts/{id}` | PUT: `role`, optional `employeeId` | Changes or removes access |
+| POST `/api/companies/{tenant}/accounts/{id}/reset-password` | None | New temporary password |
+| GET `/api/companies/{tenant}/my-workspace` | None | The signed-in employee's own records |
+
 ## Current app leave endpoints
 
 Routes below are relative to `/api/companies/{tenant}`.
@@ -59,6 +75,10 @@ Routes are relative to `/api/companies/{tenant}`.
 
 | Method and path | Purpose |
 | --- | --- |
+| PUT `/unpaid-leave-rate` | Set the company's `dayDivisor` (null for working days in the period) and `includeAllowances` |
+| GET `/unpaid-leave-exceptions` | List the departments and countries that have their own unpaid leave rate |
+| PUT `/unpaid-leave-exceptions` | Add or replace the rate for one `department` or one `country` (US or VN), with the same `dayDivisor` and `includeAllowances` |
+| DELETE `/unpaid-leave-exceptions/{id}` | Remove a department or country rate |
 | GET `/employee-history` | Read employee change snapshots |
 | POST `/pay-runs/{id}/approve` | Approve a run in review |
 | POST `/pay-runs/{id}/finalise` | Finalise an approved run |

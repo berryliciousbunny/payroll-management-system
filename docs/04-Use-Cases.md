@@ -19,6 +19,7 @@ The [detailed use-case documents](docs-use-cases/) describe the intended scope. 
 | UC13 | View audit log | Planned, recording infrastructure exists |
 | UC14 | Accrue leave balances | Available in the current app |
 | UC15 | Add leave days manually | Available in the current app |
+| UC19 | Set unpaid leave rates | Available in the current app |
 
 ## UC15 add leave days
 
@@ -68,3 +69,20 @@ The accountant configures the US policy and employee profiles, calculates payrol
 ## UC17 apply country payroll rules
 
 The accountant reviews country coverage, configures local tax policies, calculates separate US and Vietnam runs, and records external tax payments. Cross-border cases require specialist review. See the [complete use case and setup guide](14-US-Vietnam-Remote-Payroll.md).
+
+## UC19 set unpaid leave rates
+
+Actor is a company administrator. A department must have at least one employee before it can have a rate.
+
+1. Open Workspace and find Unpaid leave rate. The company rate is shown first.
+2. Select Add rate and choose a department or a country.
+3. Choose the number of days to divide monthly pay by, and whether to use base pay only or base pay plus allowances.
+4. Save. The rate appears in the list, where it can be edited or removed.
+
+When a pay run is calculated, each person on unpaid leave gets the first rate that exists in this order:
+
+1. Their department's rate
+2. The rate for the run's payroll country
+3. The company rate
+
+For example, if Design and Vietnam both have a rate, a designer paid in Vietnam gets the Design rate. Existing pay runs keep their amounts. Employers can see the rates but not change them. The setting choices and limits are in [Payroll workflows](11-Payroll-Workflows.md#unpaid-leave).
