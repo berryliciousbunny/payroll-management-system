@@ -7,12 +7,33 @@ public static class DemoData
 {
     public const string CountryDemoSlug = "northstar-remote-demo";
 
+    private static readonly VietnamContributionRule[] Contributions2026 =
+    [
+        new("VN_SI", "Social insurance", .08m, .175m, 50000000),
+        new("VN_HI", "Health insurance", .015m, .03m, 50000000),
+        new("VN_UI", "Unemployment insurance", .01m, .01m, 100000000)
+    ];
+
+    // SI and HI caps are 20 times the VND 2,530,000 reference level (Decree 161/2026/ND-CP).
+    // The UI cap is 20 times the 2027 Region I minimum wage of VND 5,700,000 (Decree 399/2026/ND-CP).
+    private static readonly VietnamContributionRule[] Contributions2027 =
+    [
+        Contributions2026[0] with { MonthlyWageCap = 50600000 },
+        Contributions2026[1] with { MonthlyWageCap = 50600000 },
+        Contributions2026[2] with { MonthlyWageCap = 114000000 }
+    ];
+
+    // The employer's accident insurance share falls from 0.5% to 0.3% on 1 February 2027 (Decree 424/2026/ND-CP).
+    private const decimal EmployerSocialInsuranceFromFebruary2027 = .173m;
+
     public static async Task SeedAsync(PayrollDb db, ILogger logger)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
-        if (await db.Tenants.AnyAsync(x => x.Slug == CountryDemoSlug))
+        var existing = await db.Tenants.SingleOrDefaultAsync(x => x.Slug == CountryDemoSlug);
+        if (existing is not null)
         {
-            logger.LogInformation("Remote payroll demo already exists. Existing data was preserved.");
+            int added = await AddMissing2027Settings(db, existing.Id);
+            logger.LogInformation("Remote payroll demo already exists. Existing data was preserved and {Count} missing 2027 tax settings were added.", added);
             await transaction.CommitAsync();
             return;
         }
@@ -52,11 +73,7 @@ public static class DemoData
         db.UsTaxPolicies.Add(usPolicy);
         db.VietnamTaxPolicies.Add(new VietnamTaxPolicy { TenantId = tenant, Year = 2026, EffectiveFrom = start,
             EmployerPaysIncomeTax = true,
-            ContributionsJson = UsPayrollTax2026.Serialize(new[] {
-                new VietnamContributionRule("VN_SI", "Social insurance", .08m, .175m, 50000000),
-                new VietnamContributionRule("VN_HI", "Health insurance", .015m, .03m, 50000000),
-                new VietnamContributionRule("VN_UI", "Unemployment insurance", .01m, .01m, 100000000)
-            }) });
+            ContributionsJson = UsPayrollTax2026.Serialize(Contributions2026) });
 
         var usdAllowance = new PayComponent { TenantId = tenant, Name = "Demo allowance USD",
             Kind = ComponentKind.Earning, Amount = 150, Taxable = true, Currency = "USD" };
@@ -115,7 +132,58 @@ public static class DemoData
             Description = "Demo services", Quantity = 1, UnitPrice = 2400 });
 
         await db.SaveChangesAsync();
+        await AddMissing2027Settings(db, tenant);
         await transaction.CommitAsync();
         logger.LogInformation("Created {Company} with US and Vietnam payroll examples.", company.Name);
+    }
+
+    // Copies the demo company's 2026 settings to 2027 where 2027 has none. Nothing already saved is changed.
+    private static async Task<int> AddMissing2027Settings(PayrollDb db, Guid tenant)
+    {
+        var usPolicies = await db.ForCompany<UsTaxPolicy>(tenant).ToListAsync();
+        if (usPolicies.Find(x => x.Year == 2026) is { } us && !usPolicies.Exists(x => x.Year == 2027))
+            db.UsTaxPolicies.Add(new UsTaxPolicy { TenantId = tenant, Year = 2027,
+                EmployerPaysEmployeeTaxes = us.EmployerPaysEmployeeTaxes, FutaCreditRate = us.FutaCreditRate,
+                AdditionalRulesJson = us.AdditionalRulesJson });
+
+        var vnPolicies = await db.ForCompany<VietnamTaxPolicy>(tenant).ToListAsync();
+        if (vnPolicies.Where(x => x.Year == 2026).MaxBy(x => x.EffectiveFrom) is { } vn && !vnPolicies.Exists(x => x.Year == 2027))
+        {
+            // Only untouched demo rules move to the 2027 figures. Rules someone edited are copied as they are.
+            var january = UsPayrollTax2026.Deserialize<List<VietnamContributionRule>>(vn.ContributionsJson)
+                .Select(r => Array.IndexOf(Contributions2026, r) is >= 0 and var i ? Contributions2027[i] : r).ToList();
+            var february = january.Select(r => r == Contributions2027[0]
+                ? r with { EmployerRate = EmployerSocialInsuranceFromFebruary2027 } : r).ToList();
+            AddVietnamPolicy(1, january);
+            if (!february.SequenceEqual(january)) AddVietnamPolicy(2, february);
+
+            void AddVietnamPolicy(int month, List<VietnamContributionRule> rules) =>
+                db.VietnamTaxPolicies.Add(new VietnamTaxPolicy { TenantId = tenant, Year = 2027,
+                    EffectiveFrom = new DateOnly(2027, month, 1), EmployerPaysIncomeTax = vn.EmployerPaysIncomeTax,
+                    ContributionsJson = UsPayrollTax2026.Serialize(rules) });
+        }
+
+        var countryProfiles = await db.ForCompany<CountryPayrollProfile>(tenant).ToListAsync();
+        foreach (var p in countryProfiles.Where(p => p.Year == 2026 &&
+            !countryProfiles.Exists(x => x.EmployeeId == p.EmployeeId && x.Year == 2027)))
+            db.CountryPayrollProfiles.Add(new CountryPayrollProfile { TenantId = tenant, EmployeeId = p.EmployeeId, Year = 2027,
+                Country = p.Country, WorkCountry = p.WorkCountry, TaxCountry = p.TaxCountry, Currency = p.Currency,
+                SingleJurisdictionConfirmed = p.SingleJurisdictionConfirmed, CrossBorder = p.CrossBorder,
+                ReviewReference = p.ReviewReference, VietnamResident = p.VietnamResident,
+                VietnamProgressiveEligible = p.VietnamProgressiveEligible, VietnamDependents = p.VietnamDependents,
+                VietnamInsuranceSalary = p.VietnamInsuranceSalary, VietnamCoveredCodesJson = p.VietnamCoveredCodesJson });
+
+        // Opening wages stay at zero because year-to-date limits restart in January.
+        var taxProfiles = await db.ForCompany<EmployeeTaxProfile>(tenant).ToListAsync();
+        foreach (var p in taxProfiles.Where(p => p.Year == 2026 &&
+            !taxProfiles.Exists(x => x.EmployeeId == p.EmployeeId && x.Year == 2027)))
+            db.EmployeeTaxProfiles.Add(new EmployeeTaxProfile { TenantId = tenant, EmployeeId = p.EmployeeId, Year = 2027,
+                FilingStatus = p.FilingStatus, MultipleJobs = p.MultipleJobs, FederalExempt = p.FederalExempt,
+                SocialSecurityExempt = p.SocialSecurityExempt, MedicareExempt = p.MedicareExempt, FutaExempt = p.FutaExempt,
+                AnnualOtherIncome = p.AnnualOtherIncome, AnnualDeductions = p.AnnualDeductions,
+                AnnualCredits = p.AnnualCredits, ExtraWithholding = p.ExtraWithholding, Jurisdiction = p.Jurisdiction,
+                AdditionalOverridesJson = p.AdditionalOverridesJson });
+
+        return await db.SaveChangesAsync();
     }
 }

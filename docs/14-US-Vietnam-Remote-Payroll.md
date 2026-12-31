@@ -101,9 +101,19 @@ Vietnam payroll periods must be processed in chronological order. Each country p
 - [Vietnam Health Insurance Law amendment 51/2024/QH15](https://congbao.chinhphu.vn/van-ban/luat-so-51-2024-qh15-43559.htm)
 - [Vietnam unemployment insurance Decree 374/2025/ND-CP](https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-374-2025-nd-cp-468724.htm)
 
+Sources for the 2027 demo contributions
+
+- [Reference level under Decree 161/2026/ND-CP](https://xaydungchinhsach.chinhphu.vn/tu-1-7-nhieu-khoan-tro-cap-bhxh-thay-doi-the-nao-khi-luong-co-so-tang-119260523163024829.htm)
+- [Minimum wages under Decree 399/2026/ND-CP](https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-399-2026-nd-cp-quy-dinh-muc-luong-toi-thieu-tu-01-01-2027-11926110315241276.htm) and [the resulting insurance caps](https://xaydungchinhsach.chinhphu.vn/tu-01-01-2027-luong-toi-thieu-vung-tang-muc-dong-bhxh-bhyt-bhtn-thay-doi-the-nao-11926122517354808.htm)
+- [Accident insurance rate under Decree 424/2026/ND-CP](https://media.chinhphu.vn/video/muc-dong-bao-hiem-xa-hoi-bat-buoc-vao-quy-bao-hiem-tai-nan-lao-dong-benh-nghe-nghiep-27640.htm)
+
 Verify current implementing rules and rates with local payroll advisers before production use.
 
 
 ## Demo data
 
-For a quick test, select Northstar Remote Payroll Demo in development and calculate separate US and VN runs for a full 2026 month. The seed uses fictional tax settings and leaves the month available for calculation. See [the user guide](09-User-Guide.md#quick-demo-seed).
+For a quick test, select Northstar Remote Payroll Demo in development and calculate separate US and VN runs for a full 2026 or 2027 month. The seed uses fictional tax settings and leaves the month available for calculation.
+
+The 2027 demo contributions use a VND 50,600,000 cap for social and health insurance, which is 20 times the VND 2,530,000 reference level, and a VND 114,000,000 cap for unemployment insurance, which is 20 times the Region I minimum wage. The employer social insurance rate is 17.5% in January and 17.3% from February 2027, when the accident insurance share falls from 0.5% to 0.3%. Other regions have a lower unemployment insurance cap. The 2026 demo caps remain illustrative.
+
+ See [the user guide](09-User-Guide.md#quick-demo-seed).

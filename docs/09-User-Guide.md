@@ -34,13 +34,13 @@ Use Payroll → Country profiles, US tax policy, US tax profiles and Vietnam tax
 
 ## Quick demo seed
 
-In development, select **Northstar Remote Payroll Demo** from the company selector. It contains three US and three Vietnam employees with fictional 2026 tax profiles, currency-matched compensation and allowances, leave balances and a sample invoice.
+In development, select **Northstar Remote Payroll Demo** from the company selector. It contains three US and three Vietnam employees with fictional 2026 and 2027 tax profiles, currency-matched compensation and allowances, leave balances and a sample invoice.
 
-Open **Payroll → Pay runs → Calculate pay run**. Select US and enter a full 2026 calendar month, then repeat for VN. No runs are seeded, so the same month is available immediately. Review the employee breakdown and approve and finalise each run to generate payslips.
+Open **Payroll → Pay runs → Calculate pay run**. Select US and enter a full 2026 or 2027 calendar month, then repeat for VN. No runs are seeded, so the same month is available immediately. Review the employee breakdown and approve and finalise each run to generate payslips.
 
 Both policies enable employer-paid income tax gross-up. US gross-up covers all employee taxes. Vietnam gross-up covers PIT and leaves employee insurance deducted. The sample US state rule and Vietnam contribution caps are illustrative. Replace all settings with verified rules before real payroll.
 
-The seed creates a separate company once and preserves existing companies and edits. It does not reset or overwrite previous demo data. For a different test month after finalisation, process months in chronological order. See [UC17](14-US-Vietnam-Remote-Payroll.md) for country payroll limits.
+The seed creates a separate company once and preserves existing companies and edits. On later startups it only adds 2027 tax settings that are missing, copied from the 2026 ones. It does not reset or overwrite previous demo data. For a different test month after finalisation, process months in chronological order. See [UC17](14-US-Vietnam-Remote-Payroll.md) for country payroll limits.
 
 ## Sign-in and roles
 

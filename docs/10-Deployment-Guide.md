@@ -43,4 +43,4 @@ This guide covers the provided development environment. A production deployment 
 
 ## Development demo seed
 
-When development seeding is enabled, startup creates the fictional Northstar Remote Payroll Demo company once. Existing data remains unchanged. Select the company and calculate a full 2026 month for each country. The seed does not create pay runs or send payments. See [the quick demo guide](09-User-Guide.md#quick-demo-seed).
+When development seeding is enabled, startup creates the fictional Northstar Remote Payroll Demo company once. On later startups it only adds 2027 tax settings that are missing, copied from the 2026 ones. Existing data remains unchanged. Select the company and calculate a full 2026 or 2027 month for each country. The seed does not create pay runs or send payments. See [the quick demo guide](09-User-Guide.md#quick-demo-seed).

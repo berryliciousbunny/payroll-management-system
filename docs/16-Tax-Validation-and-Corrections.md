@@ -2,7 +2,7 @@
 
 ## Supported years
 
-Regular monthly US and Vietnam payroll supports 2026 and 2027. Select the policy and employee profiles for the pay date year. The application rejects unsupported years. The demo seed remains a fictional 2026 scenario.
+Regular monthly US and Vietnam payroll supports 2026 and 2027. Select the policy and employee profiles for the pay date year. The application rejects unsupported years. The demo seed is a fictional scenario with settings for both years.
 
 The US implementation uses IRS Publication 15-T Worksheet 1A, including the standard and Step 2 schedules for single, married jointly and head of household. Social Security uses the annual wage base of $184,500 for 2026 and $192,300 for 2027. Medicare, Additional Medicare and FUTA follow the rates and thresholds described in [US payroll taxes](13-US-Payroll-Taxes.md). State and local rules and the FUTA credit require accountant configuration.
 

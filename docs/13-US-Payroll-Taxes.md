@@ -52,7 +52,7 @@ Year-to-date values combine opening wages and previously finalised US runs, incl
 ## Sources
 
 - [IRS Publication 15-T, current edition](https://www.irs.gov/pub/irs-pdf/p15t.pdf)
-- [SSA 2027 wage base](https://www.ssa.gov/cola/factsheets/2027.html)
+- [SSA 2027 wage base](https://www.ssa.gov/oact/cola/cbb.html)
 
 - [IRS Publication 15, 2026](https://www.irs.gov/pub/irs-prior/p15--2026.pdf), sections 5, 9, 11 and 14
 - [IRS Publication 15-T, 2026](https://www.irs.gov/pub/irs-prior/p15t--2026.pdf), worksheet 1A and annual percentage schedules

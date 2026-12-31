@@ -31,7 +31,7 @@ docker compose up --build -d
 7. Open **Payroll → Pay runs → Calculate pay run**. Choose US or VN and enter a full calendar month in 2026. Repeat for the other country.
 8. Review the run, approve it and finalise it to generate payslips.
 
-Development startup applies database migrations and creates the fictional demo company once. The seed leaves payroll periods available for testing. Existing companies and edits are preserved.
+Development startup applies database migrations and creates the fictional demo company once. The seed leaves payroll periods available for testing. Later startups add any 2027 tax settings the demo company is missing. Existing companies and edits are preserved.
 
 Stop the services with
 
